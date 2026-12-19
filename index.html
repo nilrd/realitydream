@@ -27,7 +27,7 @@ button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff
 .troca{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-block:10px;border-top:1px solid var(--fio)}.troca p{margin:0}.troca b{font-weight:600}
 .ver{display:flex;gap:6px}.ver button{width:56px;font-size:1.15rem;font-weight:700;padding:0}
 .opcoes{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:14px 12px}.grupo{display:flex}.grupo button{border-radius:0;margin-left:-1px}.grupo button:first-child{border-radius:9px 0 0 9px;margin:0}.grupo button:last-child{border-radius:0 9px 9px 0}
-.partes{display:flex;flex-wrap:wrap;gap:8px}#tema{margin-left:auto}
+.partes{display:flex;flex-wrap:wrap;gap:8px}#tema{margin-left:auto;width:62px;height:62px;padding:0}#tema svg{width:auto;height:50px}.cheio{transform:translateX(50px)}.vazio{transform:translateX(342px)}[data-tema=preto] .cheio{transform:translateX(342px)}[data-tema=preto] .vazio{transform:translateX(50px)}
 #aviso{color:var(--rdtxt);font-weight:600;margin:0}#aviso:empty{display:none}
 .mesa{border:1px solid var(--fio);border-radius:14px;background:var(--painel);padding:0 12px 12px}
 .linha{display:grid;grid-template-columns:290px 1fr;gap:0 14px;padding-inline:14px}
@@ -48,7 +48,7 @@ textarea,#nome{font:inherit;width:100%;color:var(--tinta);background:var(--botao
 @media(max-width:820px){.dentro{padding-inline:10px}.topo{flex-wrap:wrap;gap:8px 10px;padding-block:8px}.marca img{width:88px}.marca .escuro{width:110px;margin:-11px}h1{font-size:1.25rem}.nome{padding-left:10px}.nome p{font-size:.92rem}
 .transporte{margin:0;width:100%;gap:8px}.transporte button{width:46px;min-height:46px}.visor{flex:1;min-width:0;padding:3px 12px 8px}.visor output{font-size:1.15rem}
 .troca{padding-block:8px;gap:6px}.troca p{font-size:.92rem;width:100%;order:3}.ver{flex:1}.ver button{flex:1;width:auto}
-.grupo{flex:1}.grupo button{flex:1;padding-inline:8px}#tema{margin:0;padding-inline:12px}.opcoes{gap:8px}.partes{order:3}.partes button{padding-inline:11px;font-size:.95rem}
+.grupo{flex:1}.grupo button{flex:1;padding-inline:8px}#tema{margin:0;width:56px;height:56px}#tema svg{height:46px}.opcoes{gap:8px}.partes{order:3}.partes button{padding-inline:11px;font-size:.95rem}
 .mesa{padding:0 6px 6px}.linha{grid-template-columns:1fr;padding-inline:8px}.regua>span{display:none}.faixa{min-height:70px}.acoes button,.acoes a.b{padding-inline:11px}.acoes .baixar{margin-left:0}.escrita{flex-wrap:wrap}.escrita textarea{flex-basis:100%}}
 </style></head><body>
 <header class="barra"><div class="dentro">
@@ -56,7 +56,7 @@ textarea,#nome{font:inherit;width:100%;color:var(--tinta);background:var(--botao
 <div class="nome"><h1>Emanuel</h1><p>Compare as quatro versões</p></div>
 <div class="transporte"><button id="inicio" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button id="play" aria-label="Tocar"></button>
 <div class="visor"><output id="hora">0:00 <small>/ 4:10</small></output><div class="anda"><i id="anda"></i></div></div></div></div>
-<div class="troca"><div class="ver" id="ver" role="group" aria-label="Trocar de versão"></div><p><b>Dê play e clique nos números:</b> a versão troca na hora, sem parar a música.</p><button id="tema"></button></div>
+<div class="troca"><div class="ver" id="ver" role="group" aria-label="Trocar de versão"></div><p><b>Dê play e clique nos números:</b> a versão troca na hora, sem parar a música.</p><button id="tema"><svg viewBox="234 222 560 692" aria-hidden="true"><g class="cheio"><circle cx="316" cy="464" r="65"/><path d="M268 531Q316 560 363 531L412 569Q427 583 427 604V674Q427 712 392 717V615a12 12 0 0 0-24 0V874a20 20 0 0 1-40 0V728a12 12 0 0 0-24 0V874a20 20 0 0 1-40 0V615a12 12 0 0 0-24 0V717Q205 712 205 674V604Q205 583 220 569z"/></g><g fill="none" stroke="currentColor" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"><g class="vazio"><circle cx="316" cy="472" r="62"/><path d="M260 547 225 576Q213 588 213 604V673Q213 705 246 709M372 547 407 576Q419 588 419 604V673Q419 705 386 709M252 615V856a32 32 0 0 0 64 0V728M316 856a32 32 0 0 0 64 0V615"/></g><path d="M372 345C420 215 590 210 650 318M602 342 664 350 678 290"/></g></svg></button></div>
 </div></header>
 <main class="dentro">
 <div class="opcoes"><div class="grupo" id="modo"><button data-m="musica" aria-pressed="true">Música completa</button><button data-m="bateria" aria-pressed="false">Só a bateria</button></div><div class="partes" id="partes"></div></div>
@@ -136,7 +136,7 @@ function marcar(){document.querySelectorAll("#modo button").forEach(b=>b.setAttr
   pistas.forEach((p,v)=>{const s=tocando&&v===ver;p.classList.toggle("on",v===ver);p.querySelector(".cab i").innerHTML=s?PAUSA:PLAY;p.querySelector(".cab").setAttribute("aria-label",(s?"Pausar ":"Ouvir ")+VERS[v][0])});
   if(ctx)volumes();tela()}
 function tela(){const t=agora();$("mesa").style.setProperty("--p",(t/TOTAL*100).toFixed(3));$("hora").firstChild.data=mmss(t)+" ";$("anda").style.transform=`scaleX(${t/TOTAL})`;if(document.activeElement!==$("barra")||tocando)$("barra").value=t}
-function tema(t){raiz.dataset.tema=t;$("tema").textContent=t==="preto"?"Fundo branco":"Fundo preto";document.querySelector("meta[name=theme-color]").content=t==="preto"?"#0e1113":"#f0eeeb";desenhar()}
+function tema(t){raiz.dataset.tema=t;$("tema").title=t==="preto"?"Mudar para o fundo branco":"Mudar para o fundo preto";$("tema").setAttribute("aria-label",$("tema").title);document.querySelector("meta[name=theme-color]").content=t==="preto"?"#0e1113":"#f0eeeb";desenhar()}
 $("tema").onclick=()=>{const t=raiz.dataset.tema==="preto"?"branco":"preto";tema(t);try{localStorage.setItem("tema",t)}catch(e){}};
 $("play").onclick=()=>tocando?parar():tocar(pos);$("inicio").onclick=()=>ir(0);
 $("barra").oninput=e=>{const s=+e.target.value;clearTimeout($("barra").t);if(tocando)$("barra").t=setTimeout(()=>ir(s),120);else ir(s)};
