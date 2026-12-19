@@ -18,7 +18,7 @@ button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff
 .dentro{max-width:1240px;margin:0 auto;padding-inline:18px}
 .barra{position:sticky;top:0;z-index:5;background:var(--painel);border-bottom:1px solid var(--fio)}
 .topo{display:flex;align-items:center;gap:16px;padding-block:10px}
-.marca{flex:none}.marca img{display:block;width:124px;height:auto}[data-tema=preto] .claro,[data-tema=branco] .escuro{display:none}
+.marca{flex:none}.marca img{display:block;width:124px;height:auto}.marca .escuro{width:155px;margin:-15.5px}[data-tema=preto] .claro,[data-tema=branco] .escuro{display:none}
 .nome{border-left:1px solid var(--linha);padding-left:16px}h1{font-size:1.7rem;line-height:1.1;margin:0}.nome p{margin:2px 0 0;color:var(--fraca)}
 .transporte{margin-left:auto;display:flex;align-items:center;gap:10px}.transporte button{width:52px;min-height:52px;padding:0}
 .transporte #play{width:70px;background:var(--rd);border-color:var(--rd);color:#fff}#play svg{width:26px;height:26px}
@@ -45,14 +45,14 @@ textarea,#nome{font:inherit;width:100%;color:var(--tinta);background:var(--botao
 [hidden]{display:none!important}
 .envia{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:16px 0 6px}#recado{margin:0;font-weight:600}#recado:empty{display:none}
 .nota{color:var(--fraca);margin:10px 0 40px;max-width:80ch}
-@media(max-width:820px){.dentro{padding-inline:10px}.topo{flex-wrap:wrap;gap:8px 10px;padding-block:8px}.marca img{width:88px}h1{font-size:1.25rem}.nome{padding-left:10px}.nome p{font-size:.92rem}
+@media(max-width:820px){.dentro{padding-inline:10px}.topo{flex-wrap:wrap;gap:8px 10px;padding-block:8px}.marca img{width:88px}.marca .escuro{width:110px;margin:-11px}h1{font-size:1.25rem}.nome{padding-left:10px}.nome p{font-size:.92rem}
 .transporte{margin:0;width:100%;gap:8px}.transporte button{width:46px;min-height:46px}.visor{flex:1;min-width:0;padding:3px 12px 8px}.visor output{font-size:1.15rem}
 .troca{padding-block:8px;gap:6px}.troca p{font-size:.92rem;width:100%;order:3}.ver{flex:1}.ver button{flex:1;width:auto}
 .grupo{flex:1}.grupo button{flex:1;padding-inline:8px}#tema{margin:0;padding-inline:12px}.opcoes{gap:8px}.partes{order:3}.partes button{padding-inline:11px;font-size:.95rem}
 .mesa{padding:0 6px 6px}.linha{grid-template-columns:1fr;padding-inline:8px}.regua>span{display:none}.faixa{min-height:70px}.acoes button,.acoes a.b{padding-inline:11px}.acoes .baixar{margin-left:0}.escrita{flex-wrap:wrap}.escrita textarea{flex-basis:100%}}
 </style></head><body>
 <header class="barra"><div class="dentro">
-<div class="topo"><span class="marca"><img class="escuro" src="rd_escuro.webp" alt="Reality Dream" width="480" height="406"><img class="claro" src="rd.webp" alt="Reality Dream" width="480" height="406" loading="lazy"></span>
+<div class="topo"><span class="marca"><img class="escuro" src="rd_escuro.webp?2" alt="Reality Dream" width="600" height="526"><img class="claro" src="rd.webp" alt="Reality Dream" width="480" height="406" loading="lazy"></span>
 <div class="nome"><h1>Emanuel</h1><p>Compare as quatro versões</p></div>
 <div class="transporte"><button id="inicio" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button id="play" aria-label="Tocar"></button>
 <div class="visor"><output id="hora">0:00 <small>/ 4:10</small></output><div class="anda"><i id="anda"></i></div></div></div></div>
