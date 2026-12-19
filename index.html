@@ -22,7 +22,12 @@ button[aria-pressed=true]{background:var(--pele);border-color:var(--pele);color:
 #hora{font-variant-numeric:tabular-nums;font-size:1.1rem}#aviso{color:var(--pele);font-size:.95rem}
 .resto{padding:26px 18px 60px}.partes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
 .baixa{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-bottom:30px}.baixa a.baixar{display:block;text-decoration:none;margin-bottom:8px}.baixa h3{font-size:1rem;margin:0 0 8px;color:var(--suave);font-weight:600}
-@media(max-width:620px){.versoes{grid-template-columns:1fr}.baixa{grid-template-columns:1fr}.onda{height:96px}}
+.opinioes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.op{background:var(--casco);border-radius:12px;padding:14px}.op h3{margin:0 0 10px;font-size:1.05rem}
+.voto{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.voto button{text-align:center;padding:8px 4px}
+textarea,#nome{width:100%;font:inherit;font-size:16px;color:var(--claro);background:var(--fundo);border:2px solid var(--linha);border-radius:10px;padding:10px 12px}textarea{min-height:120px;resize:vertical;display:block;margin-bottom:8px}
+textarea::placeholder,#nome::placeholder{color:#c99a98}textarea:focus-visible,#nome:focus-visible{outline:3px solid var(--pele);outline-offset:1px}.op .min{width:100%;text-align:center;font-size:.95rem}
+label{display:block;margin-bottom:6px;font-weight:600}.manda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}.manda #zap{background:var(--pele);border-color:var(--pele);color:#35070f;font-weight:700}#recado{color:var(--pele);min-height:1.5em}
+@media(max-width:620px){.opinioes{grid-template-columns:1fr}.versoes{grid-template-columns:1fr}.baixa{grid-template-columns:1fr}.onda{height:96px}}
 </style></head><body>
 <div class="faixa"><div class="dentro">
 <h1>Emanuel: compare a bateria</h1>
@@ -38,6 +43,12 @@ button[aria-pressed=true]{background:var(--pele);border-color:var(--pele);color:
 <div class="resto"><div class="dentro">
 <h2>Ir direto para uma parte</h2>
 <div class="partes" id="partes"></div>
+<h2>O que você achou?</h2>
+<p>Aprove ou reprove cada versão e escreva o que precisa de ajuste. Não precisa responder as três.</p>
+<div class="opinioes" id="opinioes"></div>
+<label for="nome">Seu nome</label><input id="nome" autocomplete="name" placeholder="Para saber quem respondeu" maxlength="60">
+<div class="manda"><button id="zap">Enviar pelo WhatsApp</button><button id="copia">Copiar resposta</button></div>
+<p id="recado" role="status"></p>
 <h2>Baixar em WAV</h2>
 <p>48 kHz, 16 bits, sem compressão. Cada arquivo tem cerca de 47 MB, então prefira o Wi-Fi.</p>
 <div class="baixa" id="baixa"></div>
@@ -95,9 +106,24 @@ $("modo").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.m===mo
 $("versoes").onclick=e=>{const b=e.target.closest("button");if(b){ver=+b.dataset.v;marcar()}};
 PARTES.forEach(([n,s])=>{const b=document.createElement("button");b.textContent=`${n} · ${mmss(s)}`;b.onclick=()=>tocar(s);$("partes").append(b)});
 [["bateria","Só a bateria"],["musica","Música completa"]].forEach(([m,n])=>{const d=document.createElement("div"),h=document.createElement("h3");h.textContent=n;d.append(h);for(const v of[0,1,2]){const a=document.createElement("a");a.className="baixar";a.href=url(m,v);a.download=`Emanuel - ${n} - versão ${v+1}.wav`;a.textContent=`Versão ${v+1}`;d.append(a)}$("baixa").append(d)});
-addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.code!=="Space")return;if(/^[123]$/.test(e.key)){ver=e.key-1;marcar()}else if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="A"){e.preventDefault();$("play").click()}});
+// opinião por versão: fica guardada neste aparelho até a pessoa enviar
+const CH="opiniao-emanuel-bateria",op=(()=>{try{return JSON.parse(localStorage.getItem(CH))||{}}catch(e){return {}}})(),salva=()=>{try{localStorage.setItem(CH,JSON.stringify(op))}catch(e){}};
+op.v=[0,1,2].map(v=>({voto:"",txt:"",...(op.v||[])[v]}));$("nome").value=op.nome||"";$("nome").oninput=e=>{op.nome=e.target.value;salva()};
+[0,1,2].forEach(v=>{const d=document.createElement("div");d.className="op";
+  d.innerHTML=`<h3>Versão ${v+1}${v===2?" (atual)":""}</h3><div class="voto"><button data-o="aprovada">Aprovada</button><button data-o="reprovada">Reprovada</button></div><textarea id="txt${v}" maxlength="1200" aria-label="O que ajustar na versão ${v+1}" placeholder="O que precisa ajustar? Do que sentiu falta?"></textarea><button class="min">Anotar o minuto que está tocando</button>`;
+  const t=d.querySelector("textarea"),bs=d.querySelectorAll(".voto button"),pinta=()=>bs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.o===op.v[v].voto));
+  bs.forEach(b=>b.onclick=()=>{op.v[v].voto=op.v[v].voto===b.dataset.o?"":b.dataset.o;pinta();salva()});
+  t.value=op.v[v].txt;t.oninput=()=>{op.v[v].txt=t.value;salva()};
+  d.querySelector(".min").onclick=()=>{t.value+=(t.value&&!/\n$/.test(t.value)?"\n":"")+mmss(agora())+" "+(modo==="bateria"?"(só a bateria)":"(música completa)")+": ";op.v[v].txt=t.value;salva();t.focus();t.setSelectionRange(t.value.length,t.value.length)};
+  pinta();$("opinioes").append(d)});
+function resposta(){const l=op.v.map((o,v)=>o.voto||o.txt.trim()?`*Versão ${v+1}:* ${o.voto||"sem voto"}${o.txt.trim()?"\n"+o.txt.trim():""}`:"").filter(Boolean);
+  if(!l.length){$("recado").textContent="Aprove, reprove ou escreva algo em pelo menos uma versão.";return ""}
+  return `*Emanuel: opinião sobre a bateria*\n${(op.nome||"").trim()?"De: "+op.nome.trim()+"\n":""}\n${l.join("\n\n")}`}
+$("zap").onclick=()=>{const r=resposta();if(!r)return;$("recado").textContent="No WhatsApp, escolha para quem mandar e toque em enviar.";const a=document.createElement("a");a.href="https://wa.me/?text="+encodeURIComponent(r);a.target="_blank";a.rel="noopener";a.click()};
+$("copia").onclick=async()=>{const r=resposta();if(!r)return;try{await navigator.clipboard.writeText(r);$("recado").textContent="Copiado. Agora é só colar na conversa."}catch(e){$("recado").textContent="Não consegui copiar. Use o botão do WhatsApp."}};
+addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA"||e.target.id==="nome"||(e.target.tagName==="INPUT"&&e.code!=="Space"))return;if(/^[123]$/.test(e.key)){ver=e.key-1;marcar()}else if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="A"){e.preventDefault();$("play").click()}});
 addEventListener("resize",tela);setInterval(()=>{if(tocando)tela()},60);
 fetch("ondas.json").then(r=>r.json()).then(j=>{ondas=j;tela()});marcar();
-window.__estado=()=>({modo,ver,t:agora(),tocando,pronto,n:fontes.length,ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,g:ganhos&&ganhos.map(x=>x.gain.value)});
+window.__resposta=resposta;window.__estado=()=>({modo,ver,t:agora(),tocando,pronto,n:fontes.length,ctx:ctx&&ctx.state,sr:ctx&&ctx.sampleRate,g:ganhos&&ganhos.map(x=>x.gain.value)});
 }
 </script></body></html>
