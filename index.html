@@ -59,21 +59,21 @@ textarea,#nome{font:inherit;width:100%;color:var(--tinta);background:var(--botao
 <div class="troca"><div class="ver" id="ver" role="group" aria-label="Trocar de versão"></div><p><b>Dê play e clique nos números:</b> a versão troca na hora, sem parar a música.</p><button id="tema"><svg viewBox="226 206 576 792" aria-hidden="true"><g class="cheio"><circle cx="316" cy="464" r="65"/><path d="M268 531Q316 560 363 531L412 569Q427 583 427 604V674Q427 712 392 717V615a12 12 0 0 0-24 0V874a20 20 0 0 1-40 0V728a12 12 0 0 0-24 0V874a20 20 0 0 1-40 0V615a12 12 0 0 0-24 0V717Q205 712 205 674V604Q205 583 220 569z"/></g><g fill="none" stroke="currentColor" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"><g class="vazio"><circle cx="316" cy="472" r="62"/><path d="M260 547 225 576Q213 588 213 604V673Q213 705 246 709M372 547 407 576Q419 588 419 604V673Q419 705 386 709M252 615V856a32 32 0 0 0 64 0V728M316 856a32 32 0 0 0 64 0V615"/></g><path class="seta" d="M372 345C420 215 590 210 650 318M602 342 664 350 678 290"/></g><rect class="ativo" x="246" y="942" width="240" height="50" rx="25"/></svg></button></div>
 </div></header>
 <main class="dentro">
-<div class="opcoes"><div class="grupo" id="modo"><button data-m="musica" aria-pressed="true">Música completa</button><button data-m="bateria" aria-pressed="false">Só a bateria</button></div><div class="partes" id="partes"></div></div>
+<div class="opcoes"><div class="grupo" id="modo"><button data-m="bateria" aria-pressed="true">Só a bateria</button><button data-m="musica" aria-pressed="false">Música completa</button></div><div class="partes" id="partes"></div></div>
 <p id="aviso" role="status"></p>
 <section class="mesa" id="mesa" aria-label="Versões"><div class="linha regua"><span>Clique na onda para pular</span><div class="tempo" id="regua"><input id="barra" type="range" min="0" max="250.5" step="0.1" value="0" aria-label="Posição na música"></div></div></section>
 <div class="envia"><input id="nome" autocomplete="name" aria-label="Seu nome" placeholder="Seu nome" maxlength="60"><button id="copia">Copiar minha opinião</button></div>
 <p id="recado" role="status"></p>
-<p class="nota">As versões estão no mesmo volume. Os arquivos para baixar são WAV (48 kHz, 16 bits), cerca de 47 MB cada. Em "Só a bateria" o volume é menor, e as versões 3 e 4 têm a mesma bateria.</p>
+<p class="nota">A diferença aparece mais em "Só a bateria". Na música completa, voz e guitarra cobrem boa parte dela. As versões estão no mesmo volume. Os arquivos para baixar são WAV (48 kHz, 16 bits), cerca de 47 MB cada. Em "Só a bateria" o volume é menor, e as versões 3 e 4 têm a mesma bateria.</p>
 </main>
 <script>
 {
 const SR=48000,BL=2,N=BL*SR,CAB=44,TOTAL=250.5,DUR=[246.3,246.3,250.5,250.5],$=i=>document.getElementById(i),raiz=document.documentElement;
-const VERS=[["Versão 1","Primeira mix, antes dos ajustes"],["Versão 2","Bumbo e caixa na frente, pratos mais baixos"],["Versão 3","Mais peso, mais brilho e mais ambiente"],["Versão 4 (nova)","Contrabaixo mais nítido"]],QV=VERS.map((_,v)=>v);
+const VERS=[["Versão 1","Mix original, antes de mexer na bateria"],["Versão 2","Bumbo e caixa na frente, pratos mais baixos"],["Versão 3","Mais peso, mais brilho e mais ambiente"],["Versão 4 (nova)","Contrabaixo mais nítido","Mesma bateria da versão 3. O que muda é o contrabaixo: ouça em Música completa"]],QV=VERS.map((_,v)=>v);
 const PARTES=[["Verso",12],["1º refrão",38],["Virada",158],["Parte calma",174],["Último refrão",192],["Final",236]];
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSA='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',BAIXA='<svg viewBox="0 0 24 24"><path d="M11 3h2v9l3.5-3.5 1.4 1.4L12 15.8 6.1 9.9 7.5 8.5 11 12zM4 18h16v2H4z"/></svg>';
 const arq=(m,v)=>m+"_v"+(m==="bateria"&&v===3?3:v+1),url=(m,v)=>`audio/${arq(m,v)}.wav`,mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-let ctx,ganhos,modo="musica",ver=3,pos=0,zero=0,tocando=false,vez=0,fontes=[],ondas={},soando=false,ate=[0,0,0,0];
+let ctx,ganhos,modo="bateria",ver=3,pos=0,zero=0,tocando=false,vez=0,fontes=[],ondas={},soando=false,ate=[0,0,0,0];
 // ---- opinião guardada neste aparelho
 const CH="opiniao-emanuel-bateria",op=(()=>{try{return JSON.parse(localStorage.getItem(CH))||{}}catch(e){return {}}})(),salva=()=>{try{localStorage.setItem(CH,JSON.stringify(op))}catch(e){}};
 op.v=QV.map(v=>({voto:"",txt:"",...(op.v||[])[v]}));$("nome").value=op.nome||"";$("nome").oninput=e=>{op.nome=e.target.value;salva()};
@@ -133,7 +133,7 @@ function adiantar(){const i=Math.floor(pos/BL);bloco(modo,ver,i).then(()=>QV.for
 // ---- tela
 function marcar(){document.querySelectorAll("#modo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===modo));[...$("ver").children].forEach((b,v)=>b.setAttribute("aria-pressed",v===ver));
   $("play").innerHTML=tocando?PAUSA:PLAY;$("play").setAttribute("aria-label",tocando?"Pausar":"Tocar");
-  pistas.forEach((p,v)=>{const s=tocando&&v===ver;p.classList.toggle("on",v===ver);p.querySelector(".cab i").innerHTML=s?PAUSA:PLAY;p.querySelector(".cab").setAttribute("aria-label",(s?"Pausar ":"Ouvir ")+VERS[v][0])});
+  pistas.forEach((p,v)=>{const s=tocando&&v===ver;p.classList.toggle("on",v===ver);p.querySelector(".cab span span").textContent=modo==="bateria"&&VERS[v][2]||VERS[v][1];p.querySelector(".cab i").innerHTML=s?PAUSA:PLAY;p.querySelector(".cab").setAttribute("aria-label",(s?"Pausar ":"Ouvir ")+VERS[v][0])});
   if(ctx)volumes();tela()}
 function tela(){const t=agora();$("mesa").style.setProperty("--p",(t/TOTAL*100).toFixed(3));$("hora").firstChild.data=mmss(t)+" ";$("anda").style.transform=`scaleX(${t/TOTAL})`;if(document.activeElement!==$("barra")||tocando)$("barra").value=t}
 function tema(t){raiz.dataset.tema=t;$("tema").title=t==="preto"?"Fundo preto ativo. Mudar para o branco":"Fundo branco ativo. Mudar para o preto";$("tema").setAttribute("aria-label",$("tema").title);document.querySelector("meta[name=theme-color]").content=t==="preto"?"#0e1113":"#f0eeeb";desenhar()}
